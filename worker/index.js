@@ -13,8 +13,16 @@ function cookie(name, value, age) { return name + "=" + value + COOKIE + "; Max-
 function cleared() {
   return [ACCESS + "=; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=0", REFRESH + "=; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=0"];
 }
-function json(body, status = 200, headers = {}) {
-  return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store", ...headers } });
+function json(body, status = 200, extraHeaders = {}) {
+  const headers = new Headers({ "Content-Type": "application/json", "Cache-Control": "no-store" });
+  for (const [name, value] of Object.entries(extraHeaders)) {
+    if (name.toLowerCase() === "set-cookie" && Array.isArray(value)) {
+      for (const item of value) headers.append("Set-Cookie", item);
+    } else {
+      headers.set(name, value);
+    }
+  }
+  return new Response(JSON.stringify(body), { status, headers });
 }
 function authHeaders(env, token) {
   return { apikey: env.SUPABASE_PUBLISHABLE_KEY, Authorization: "Bearer " + token, Accept: "application/json" };
@@ -54,7 +62,7 @@ function loginPage() {
   return new Response(`<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#08090a"><title>Вход — AI-SISTEM.online"><style>
 *{box-sizing:border-box}body{min-width:320px;min-height:100svh;margin:0;padding:24px;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 20%,#ff762f20,transparent 42%),#08090a;color:#f4f4f5;font:14px system-ui}main{width:min(100%,420px);padding:34px;border:1px solid #ffffff20;border-radius:18px;background:#111213}small{color:#ff843d;letter-spacing:.16em;font-weight:700}h1{font-size:30px;letter-spacing:-.06em}p{color:#999fa6;line-height:1.6}label{display:block;margin:18px 0 8px}input{width:100%;height:48px;padding:0 12px;border:1px solid #343638;border-radius:9px;background:#090a0b;color:white;font:inherit}button{width:100%;height:49px;margin-top:24px;border:0;border-radius:9px;background:linear-gradient(100deg,#ff762f,#f04d19);color:white;font:inherit;font-weight:700}button:disabled{opacity:.6}#status{min-height:22px;color:#ff9c79;font-size:12px}
 </style><main><p style="font-weight:750;letter-spacing:.13em">AI-SISTEM</p><small>OWNER WORKSPACE</small><h1>Вход в систему</h1><p>Используйте существующий аккаунт AI-SISTEM.ru. Регистрация здесь не предусмотрена.</p><form id="form"><label for="identity">Электронная почта или логин</label><input id="identity" autocomplete="username" required maxlength="254"><label for="password">Пароль</label><input id="password" type="password" autocomplete="current-password" required maxlength="1024"><button id="submit">Войти</button><p id="status" role="status" aria-live="polite"></p></form></main><script>
-const f=document.querySelector("#form"),b=document.querySelector("#submit"),s=document.querySelector("#status");f.addEventListener("submit",async e=>{e.preventDefault();b.disabled=true;b.textContent="Проверяем данные…";s.textContent="";try{const r=await fetch("/api/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({identity:identity.value.trim(),password:password.value})});const d=await r.json();if(!r.ok)throw Error(d.error==="service_unavailable"?"Сервис авторизации временно недоступен.":"Неверный логин или пароль.");location.replace("/")}catch(x){s.textContent=x.message||"Не удалось связаться с сервером."}finally{b.disabled=false;b.textContent="Войти"}});
+const f=document.querySelector("#form"),b=document.querySelector("#submit"),s=document.querySelector("#status"),identityField=document.querySelector("#identity"),passwordField=document.querySelector("#password");f.addEventListener("submit",async e=>{e.preventDefault();b.disabled=true;b.textContent="Проверяем данные…";s.textContent="";try{const r=await fetch("/api/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({identity:identityField.value.trim(),password:passwordField.value})});const d=await r.json();if(!r.ok)throw Error(d.error==="service_unavailable"?"Сервис авторизации временно недоступен.":"Неверный логин или пароль.");location.replace("/")}catch(x){s.textContent=x.message||"Не удалось связаться с сервером."}finally{b.disabled=false;b.textContent="Войти"}});
 </script></html>`, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" } });
 }
 async function login(request, env) {
