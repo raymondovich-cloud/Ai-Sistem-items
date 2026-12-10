@@ -175,6 +175,7 @@
     .tool-card:hover { border-color: rgba(255,255,255,.25); background: linear-gradient(145deg, rgba(255,255,255,.05), rgba(255,255,255,.018) 55%), #101112; transform: translateY(-2px); }
     .tool-card-top { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 18px; border-bottom: 1px solid var(--line-soft); }
     .tool-index, .tool-kicker { color: #858a91; font-size: 9px; font-weight: 700; letter-spacing: .13em; }
+    .tool-kicker { margin: 22px 0 0 !important; }
     .tool-status { display: inline-flex; align-items: center; gap: 7px; color: #aeb3ba; font-size: 8px; font-weight: 700; letter-spacing: .1em; white-space: nowrap; }
     .tool-status i { width: 5px; height: 5px; border-radius: 50%; background: #aeb4bb; }
     .tool-card h3 { margin: 22px 0 10px; font-size: 25px; line-height: 1.08; letter-spacing: -.055em; font-weight: 560; }
@@ -284,7 +285,7 @@
             <span class="tool-index">01 / DATA WORKSPACE</span>
             <span class="tool-status"><i></i> В РАЗРАБОТКЕ</span>
           </div>
-          <p class="tool-kicker" style="margin-top:22px">ИНСТРУМЕНТ</p>
+          <p class="tool-kicker">ИНСТРУМЕНТ</p>
           <h3>Bundle</h3>
           <p>Инструмент для работы с наборами данных. Требования и реализация будут определены отдельно.</p>
         </article>
@@ -319,6 +320,7 @@
       if (!panel || !toggle || !close || !backdrop) return;
 
       let previousFocus = null;
+      let backdropTimer = null;
 
       function setMenuOpen(open) {
         toggle.setAttribute("aria-expanded", String(open));
@@ -329,6 +331,7 @@
 
         if (open) {
           previousFocus = document.activeElement;
+          window.clearTimeout(backdropTimer);
           backdrop.hidden = false;
           requestAnimationFrame(() => backdrop.classList.add("is-visible"));
           panel.classList.add("is-open");
@@ -336,7 +339,7 @@
         } else {
           panel.classList.remove("is-open");
           backdrop.classList.remove("is-visible");
-          window.setTimeout(() => { backdrop.hidden = true; }, 340);
+          backdropTimer = window.setTimeout(() => { backdrop.hidden = true; }, 340);
           if (previousFocus instanceof HTMLElement) previousFocus.focus();
         }
       }
