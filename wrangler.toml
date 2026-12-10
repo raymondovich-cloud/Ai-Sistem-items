@@ -1,0 +1,11 @@
+name = "ai-sistem-online"
+main = "worker/index.js"
+compatibility_date = "2026-12-10"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = true
+
+[vars]
+SUPABASE_PUBLISHABLE_KEY = "sb_publishable_bY3bOq9vLJth_IHoeH28A_bv6l05YQ"
